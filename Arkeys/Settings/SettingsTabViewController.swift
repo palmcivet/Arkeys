@@ -27,7 +27,7 @@ final class SettingsTabViewController: NSTabViewController {
             case .general: return 460
             case .keymap: return 530
             case .compatibility: return 630
-            case .about: return 180
+            case .about: return 270
             }
         }
 
@@ -128,7 +128,11 @@ final class SettingsTabViewController: NSTabViewController {
         case .compatibility:
             root = AnyView(CompatibilitySettingsView().environmentObject(runtime))
         case .about:
-            root = AnyView(AboutSettingsView().environmentObject(updateController))
+            root = AnyView(
+                AboutSettingsView()
+                    .environmentObject(updateController)
+                    .environmentObject(runtime)
+            )
         }
         let controller = NSHostingController(rootView: root)
         // Preference panes use a fixed window height. If the host publishes an

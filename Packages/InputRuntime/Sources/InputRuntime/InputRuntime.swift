@@ -706,6 +706,7 @@ public final class InputRuntime: ObservableObject {
             schemes = []
             activeSchemeID = nil
             keymap = CanonicalKeymap()
+            refreshConfiguredTargets()
             return
         }
         refreshSchemesList()
@@ -730,14 +731,19 @@ public final class InputRuntime: ObservableObject {
         keymapButtonShape = settings.keymapButtonShape
         showKeymapOverlay = settings.showKeymapOverlay
         keymapOverlayOpacity = settings.keymapOverlayOpacity
-        pendingInjectModeRaw = settings.injectModeRaw
-        injectMode = InjectMode.resolvedProductMode(raw: settings.injectModeRaw, report: nil)
+        pendingInjectModeRaw = capability == nil ? settings.injectModeRaw : nil
+        injectMode = InjectMode.resolvedProductMode(raw: settings.injectModeRaw, report: capability)
         AppLog.log(.capability, "settings: mode=\(injectMode.rawValue) "
             + "target=\(settings.lastTargetBundleID ?? "nil") enabled=\(isEnabled)")
-        if let bundleID = settings.lastTargetBundleID {
-            bind(bundleID: bundleID, appName: settings.lastTargetAppName)
+        if let bundleID = settings.lastTargetBundleID,
+           bundleID != Bundle.main.bundleIdentifier {
+            targetBundleID = bundleID
+            targetAppName = settings.lastTargetAppName ?? resolvedAppName(bundleID: bundleID, stored: nil)
+        } else {
+            targetBundleID = nil
+            targetAppName = nil
         }
-        refreshConfiguredTargets()
+        reloadSchemesFromStore()
     }
 
     /// Coalesce rapid toggle writes; call `flushSettings()` on quit / window close.
@@ -759,6 +765,14 @@ public final class InputRuntime: ObservableObject {
 
     public func flushSettings() {
         persistSettingsNow()
+    }
+
+    /// Read settings and keymap schemes back from Application Support.
+    /// Used after a backup restore so memory matches the files just written.
+    public func reloadPersistedState() {
+        persistTask?.cancel()
+        persistTask = nil
+        restoreSettings()
     }
 
     private func writeSettings() {

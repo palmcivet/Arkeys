@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 import AppUpdates
 import InputRuntime
 import KeymapCore
+import Targeting
 
 struct AboutSettingsView: View {
     @EnvironmentObject private var updates: AppUpdateController

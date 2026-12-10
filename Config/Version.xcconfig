@@ -1,5 +1,5 @@
 // User-facing app version.
-MARKETING_VERSION = 0.1.3
+MARKETING_VERSION = 0.2.0
 
 // Numeric build number.
-CURRENT_PROJECT_VERSION = 4
+CURRENT_PROJECT_VERSION = 5
